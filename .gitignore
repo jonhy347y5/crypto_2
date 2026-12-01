@@ -1,0 +1,18 @@
+# Secrets
+.env
+.env.*
+!.env.example
+# Private portfolio data - never publish
+**/inputs.md
+**/plan.md
+!templates/plan.md
+decisions/
+*portfolio*overview*.csv
+ledger.csv
+trades.csv
+holdings*/
+current_portfolio.csv
+# Caches
+__pycache__/
+**/cache/
+.pytest_cache/

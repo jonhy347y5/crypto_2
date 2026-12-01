@@ -1,0 +1,92 @@
+{
+  "_readme": "Inputs for tools/token_model.py. Live data (fees, price, market cap) is fetched at run time and is not set here. Every range below is an OPINION unless its 'basis' cites a source. Distributions: lognormal (p5, p95), uniform (lo, hi), fixed (value). Edit freely; the portfolio manager owns these numbers.",
+  "global": {
+    "simulations": 20000,
+    "horizon_years": 10,
+    "seed": 7,
+    "terminal_growth": {"dist": "fixed", "value": 0.02, "basis": "opinion: long-run nominal growth after year 10"},
+    "discount_rate": {"dist": "uniform", "lo": 0.12, "hi": 0.20, "basis": "opinion: spans 21Shares' 10.46%-19.7% SOL range (21Shares, 2025-10-01) shifted up for single-token risk"},
+    "monetary_pool_usd": {"dist": "uniform", "lo": 31e12, "hi": 36e12, "basis": "gold plus bitcoin, 31T (Etherealize via Yahoo Finance) to 36T (Bankless)"}
+  },
+  "tokens": {
+    "LINK": {
+      "fees_source": "LINK",
+      "supply": {"type": "release", "max": 1000000000, "per_year": 70000000,
+                 "basis": "1B max supply; 70.0M LINK a year released from Chainlink multisigs (projects/LINK/thesis.md, onchain, 2026-11-17)"},
+      "ceiling_multiple": {"dist": "lognormal", "p5": 1.5, "p95": 20,
+                           "basis": "opinion: existing DeFi oracle and CCIP business only; tokenization is modelled separately below. DeFi TVL fell from 115.4B to 69.7B USD in a year (DefiLlama, 2026-11-18)"},
+      "adoption_speed": {"dist": "uniform", "lo": 0.3, "hi": 1.2, "basis": "opinion: logistic rate; like-for-like fee growth is about flat (DefiLlama series steps up 2025-08 when the Reserve launched; see research/growth_compare/output/summary.md), so growth is a bet on new institutional demand"},
+      "start_delay_years": {"dist": "fixed", "value": 0, "basis": "fees are already growing"},
+      "learning_rate": {"dist": "uniform", "lo": 0.0, "hi": 0.20, "basis": "opinion: fee per unit of service falls this much per doubling of cumulative volume (Wright's law)"},
+      "elasticity": {"dist": "uniform", "lo": 0.5, "hi": 1.5, "basis": "opinion: below 1, cheaper service shrinks revenue; above 1, it grows revenue"},
+      "holder_share": {"dist": "uniform", "lo": 0.2, "hi": 0.7, "basis": "opinion: Reserve converts fees to LINK, but Chainlink Labs, node operators and stakers are paid first (projects/LINK/thesis.md section 7)"},
+      "hazard_start": {"dist": "uniform", "lo": 0.01, "hi": 0.05, "basis": "opinion: yearly chance the network loses its users and developers; LINK is 7 years old with production use"},
+      "hazard_decay": {"dist": "fixed", "value": 0.9, "basis": "opinion: the hazard falls 10% a year the project survives"},
+      "premium_probability": {"dist": "fixed", "value": 0.0, "basis": "LINK is an infrastructure fee token, not a base asset; its speculative value is in the market lens instead"},
+      "premium_share": {"dist": "fixed", "value": 0.0, "basis": "not used"},
+      "modules": {
+        "tokenization": {
+          "rwa_now_usd": 38.6e9,
+          "rwa_now_basis": "distributed tokenized assets, rwa.xyz via Stobox, 2026-09-27",
+          "rwa_2030_usd": {"dist": "lognormal", "p5": 0.3e12, "p95": 6e12, "basis": "McKinsey base about 2T (2024), Citi 2.7T-8.2T, base 5.5T (2026), BCG revised 9.4T (2025); low end widened because today is 38.6B"},
+          "growth_after_2030": {"dist": "uniform", "lo": 0.05, "hi": 0.25, "basis": "opinion"},
+          "chainlink_share": {"dist": "uniform", "lo": 0.2, "hi": 0.7, "basis": "opinion: share of tokenized value using Chainlink data, NAV, CCIP or CRE; DTCC, Swift, Fidelity International, Amundi named in projects/LINK/thesis.md"},
+          "take_bps": {"dist": "uniform", "lo": 0.5, "hi": 5, "basis": "opinion: yearly fee per dollar of tokenized assets serviced, in basis points"},
+          "offchain_multiple": {"dist": "uniform", "lo": 0.0, "hi": 1.0, "basis": "opinion: enterprise revenue paid offchain and converted to LINK via Payment Abstraction, as a multiple of onchain fees; not disclosed (not enough data)"}
+        },
+        "collateral": {
+          "probability": {"dist": "uniform", "lo": 0.1, "hi": 0.5, "basis": "opinion: chance Chainlink adopts a rule that LINK must be staked in proportion to the value its services secure"},
+          "ratio": {"dist": "lognormal", "p5": 0.0005, "p95": 0.01, "basis": "opinion: LINK staked per dollar secured"},
+          "defi_growth": {"dist": "uniform", "lo": -0.05, "hi": 0.20, "basis": "opinion; DeFi TVL is 69.7B USD (DefiLlama, live)"},
+          "defi_share": {"dist": "uniform", "lo": 0.4, "hi": 0.8, "basis": "opinion: share of DeFi TVL secured by Chainlink"},
+          "start_year": {"dist": "uniform", "lo": 1, "hi": 5, "basis": "opinion"}
+        },
+        "market_lens": {
+          "crypto_cagr": {"dist": "uniform", "lo": -0.05, "hi": 0.30, "basis": "opinion: yearly growth of total crypto market cap (2.16T USD, CoinGecko, live)"},
+          "drift_hi": 0.05
+        }
+      }
+    },
+    "SUI": {
+      "fees_source": "SUI",
+      "supply": {"type": "max", "max": 10000000000,
+                 "basis": "valued on the fixed 10B max supply: 52.17% of supply is released after 2030 (Tokenomist), schedule after 2027 not public"},
+      "ceiling_multiple": {"dist": "lognormal", "p5": 1.5, "p95": 100,
+                           "basis": "opinion: existing chain activity only; agent payments are modelled separately below"},
+      "adoption_speed": {"dist": "uniform", "lo": 0.2, "hi": 1.0, "basis": "opinion"},
+      "start_delay_years": {"dist": "uniform", "lo": 0, "hi": 3, "basis": "opinion: chain fees fell 84% in the last year (DefiLlama), so growth may not start at once"},
+      "learning_rate": {"dist": "uniform", "lo": 0.10, "hi": 0.40, "basis": "opinion: Sui cut gas 5x in April 2026 and made stablecoin transfers free in May 2026 (Sui buybacks page)"},
+      "elasticity": {"dist": "uniform", "lo": 0.5, "hi": 1.5, "basis": "opinion"},
+      "holder_share": {"dist": "uniform", "lo": 0.4, "hi": 0.8, "basis": "opinion: computation fees go to validators and stakers; 70.8% of supply staked (Sui GraphQL, 2026-11-18)"},
+      "hazard_start": {"dist": "uniform", "lo": 0.03, "hi": 0.10, "basis": "opinion: young chain, four mainnet halts in 2026, users down 85%"},
+      "hazard_decay": {"dist": "fixed", "value": 0.9, "basis": "opinion"},
+      "premium_probability": {"dist": "uniform", "lo": 0.05, "hi": 0.20, "basis": "opinion: chance SUI becomes a held base asset like ETH or SOL"},
+      "premium_share": {"dist": "lognormal", "p5": 0.0001, "p95": 0.002, "basis": "opinion: share of the monetary pool if it does; SOL implies 0.12% today (reports/Layer 1 token valuation methods.md)"},
+      "modules": {
+        "agent_payments": {
+          "volume_now_usd": 8e9,
+          "volume_now_basis": "global agentic commerce 2026, Juniper Research (via retail-systems.com)",
+          "volume_2030_usd": {"dist": "lognormal", "p5": 0.3e12, "p95": 5e12, "basis": "Juniper 1.5T by 2030; McKinsey 3-5T orchestrated revenue by 2030 (both via secondary coverage, 2026)"},
+          "growth_after_2030": {"dist": "uniform", "lo": 0.05, "hi": 0.25, "basis": "opinion"},
+          "chain_share": {"dist": "lognormal", "p5": 0.001, "p95": 0.10, "basis": "opinion: share of global agent payments settled on Sui; cards and other chains compete"},
+          "stablecoin_velocity": {"dist": "uniform", "lo": 20, "hi": 100, "basis": "opinion: times a year each stablecoin dollar is spent; float needed = volume / velocity"},
+          "reserve_yield": {"dist": "uniform", "lo": 0.02, "hi": 0.045, "basis": "opinion around fed funds 3.88% (FRED DFF via macro/2026-11.md)"},
+          "yield_to_token": {"dist": "lognormal", "p5": 0.001, "p95": 0.10, "basis": "share of theoretical float yield (float x reserve_yield) spent on SUI. Verified 2026-11-18: Sui Foundation stablecoin revenue 272K USD in October 2026, about 3.3M a year (DefiLlama sui-foundation), on a 449.3M float (sui.io/buybacks), so the Foundation captures about 19% of a 3.88% rate. Buybacks: 23.8K SUI YTD headline (about 22K USD at the 0.94 YTD average price) or up to about 154K SUI if every history row is a daily buy; either way 0.1%-0.7% of theoretical yield today. Top end: the Foundation spends half of its captured yield"},
+          "removal_probability": {"dist": "uniform", "lo": 0.0, "hi": 0.5, "basis": "opinion: chance bought SUI is burned or locked. Today it is redistributed to DeFi, validators and partners and total supply is unchanged (sui.io/buybacks FAQ); DefiLlama holder revenue is 0. Redistributed SUI is not value to holders, so the yield line only counts on paths where removal happens"},
+          "avg_payment_usd": {"dist": "lognormal", "p5": 0.05, "p95": 20, "basis": "opinion: average agent payment size"},
+          "paid_tx_per_payment": {"dist": "uniform", "lo": 0.2, "hi": 3, "basis": "opinion: gas-paying transactions (swaps, contract calls, storage) per free stablecoin transfer"},
+          "fee_per_paid_tx_usd": 0.00007,
+          "fee_basis": "Sui minimum fee, about 0.00007 USD per transaction (reports/Layer 1 token valuation methods.md arithmetic)"
+        },
+        "market_lens": {
+          "crypto_cagr": {"dist": "uniform", "lo": -0.05, "hi": 0.30, "basis": "opinion: yearly growth of total crypto market cap (2.16T USD, CoinGecko, live)"},
+          "drift_hi": 0.05
+        }
+      }
+    }
+  },
+  "backtests": [
+    {"token": "LINK", "as_of": "2025-11-17", "note": "one year ago; earliest date with a full 90 days of fee data after the 2025-08 coverage break"},
+    {"token": "SUI", "as_of": "2025-01-31", "note": "the month of SUI's all-time high"}
+  ]
+}
